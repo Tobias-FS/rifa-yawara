@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Rifa YAWARA</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#111;
+    color:#fff;
+    text-align:center;
+}
+h1{ color:#FFD700; }
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px,1fr));
+    gap:10px;
+    max-width:900px;
+    margin:20px auto;
+}
+
+.number{
+    background:#222;
+    border:2px solid #FFD700;
+    border-radius:10px;
+    padding:12px;
+    cursor:pointer;
+    transition:0.2s;
+    font-weight:bold;
+}
+
+.number:hover{ transform:scale(1.05); }
+
+.sold{
+    background:#2ecc71;
+    color:#000;
+    border-color:#2ecc71;
+}
+
+.footer{
+    margin-top:20px;
+    font-size:14px;
+    color:#ccc;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🎟 RIFA YAWARA</h1>
+<p>Clique em um número para registrar o comprador.</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="footer">
+Rifa: R$5 | 1º prêmio: Ovo de colher 500g | 2º e 3º prêmio: Ovo de colher 250g
+</div>
+
+<!-- 🔥 FIREBASE -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ⚠️ COLE AQUI SUA CONFIG DO FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyCcwafR8EgWVBIiKKigBBc3uXxZPE6SWgM",
+  authDomain: "rifa-8aafb.firebaseapp.com",
+  databaseURL: "https://rifa-8aafb-default-rtdb.firebaseio.com",
+  projectId: "rifa-8aafb"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const grid = document.getElementById("grid");
+
+// 🔹 Função para registrar comprador
+function registrarNumero(i){
+    let comprador = prompt("Digite o nome do comprador do número " + i + ":");
+    if(comprador){
+        set(ref(db, 'rifa/' + i), comprador);
+    }
+}
+
+// 🔹 Criar números da rifa
+for(let i=1;i<=200;i++){
+
+    let div = document.createElement("div");
+    div.className="number";
+    div.innerText=i;
+
+    // 🔥 Escuta em tempo real (atualiza para todos)
+    onValue(ref(db, 'rifa/' + i), (snapshot) => {
+        const comprador = snapshot.val();
+
+        if(comprador){
+            div.classList.add("sold");
+            div.title = comprador;
+        } else {
+            div.classList.remove("sold");
+            div.title = "";
+        }
+    });
+
+    // 🔹 Clique no número
+    div.onclick = function(){
+        registrarNumero(i);
+    }
+
+    grid.appendChild(div);
+}
+
+</script>
+
+</body>
+</html>
